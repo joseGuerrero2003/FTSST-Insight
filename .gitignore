@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Datos de participantes y salidas de análisis: NUNCA se suben
+*.mp4
+*.mov
+*.avi
+*.ftsst.json
+*.ftsst.html
+analisis_ftsst/
+Captures/
+resultados*/
+
+# Capturas reales (JSON de la aplicación). Solo se versiona el ejemplo sintético.
+/*.json
+!examples/*.json
