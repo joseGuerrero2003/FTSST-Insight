@@ -1,53 +1,79 @@
 # FTSST-Insight
 
-Detector offline de repeticiones del **Five Times Sit to Stand (FTSST)** a partir del esqueleto que entrega una cámara de profundidad (Intel RealSense D455F) en la aplicación Te-Motion Intel del laboratorio i2t, Universidad Icesi.
+Medición automática del **Five Times Sit to Stand (FTSST)** a partir del esqueleto que entrega una cámara de profundidad Intel RealSense D455F en la aplicación del laboratorio i2t (Universidad Icesi).
+
+La prueba consiste en levantarse de una silla y volver a sentarse cinco veces lo más rápido posible. Tradicionalmente se cronometra a mano; aquí el detector lee la captura de la cámara y entrega el tiempo total, el tiempo de cada repetición y advertencias cuando la toma no es confiable.
 
 Proyecto de Grado 2, Ingeniería Telemática. Autor: José Fernando Guerrero Mosquera. Director: Andrés Navarro Cadavid.
 
-> **Estado: experimental (v0.2.0).** No es un dispositivo médico ni está validado clínicamente. La evaluación fue una evidencia inicial con una muestra pequeña (ver el documento del proyecto).
+> **Estado: experimental (v0.2.0).** No es un dispositivo médico ni está validado clínicamente. La evaluación fue una evidencia inicial con muestra pequeña (sección *Evaluación*).
 
-## Qué hace
+## Qué contiene este repositorio
 
-Lee el JSON de una captura y devuelve:
+```
+scripts/
+  ftsst_detector.py   Detector offline (solo biblioteca estándar, Python >= 3.8)
+  ftsst_run.py        Puente con la aplicación: analiza una captura, escribe .ftsst.json/.html
+                      e imprime una línea JSON con el resumen para el médico
+  analizar_ftsst.py   Analiza una carpeta de capturas y genera un índice HTML
+tests/                31 pruebas (detector y puente) con capturas sintéticas de verdad conocida
+examples/             Una captura sintética y su reporte, para probar sin datos reales
+```
 
-- cuántas repeticiones sentado → de pie → sentado detecta,
-- tiempo total de la prueba,
-- tiempo de cada repetición y de sus fases,
-- advertencias cuando algo no cuadra (por ejemplo, pérdida de seguimiento), en lugar de entregar un tiempo dudoso.
+La integración en C++/Qt con la aplicación (`CaptureController`, `cameramenu`, `choosetest`) modifica código del laboratorio y no se publica aquí; ver *Integración con la aplicación*.
 
-Solo usa la biblioteca estándar de Python (≥ 3.8). No hay nada que instalar.
+## Cómo funciona el detector
+
+1. **Lectura.** Carga el JSON de captura de la aplicación (capturas → estado de la cámara → esqueleto → articulaciones).
+2. **Señal.** Usa la altura de `Head` y `SpineBase`, corregida por perspectiva (altura = −y · z) para que acercarse a la cámara no infle la señal, y la promedia solo si cada articulación tiene al menos 60 % de seguimiento y una excursión mínima.
+3. **Limpieza.** Remuestrea a 30 Hz (el reloj de la captura tiene jitter), interpola huecos de seguimiento y suaviza con media móvil simétrica de 0,2 s aplicada dos veces, sin retraso de fase.
+4. **Normalización.** Lleva la señal a 0 = sentado y 1 = de pie con percentiles de la propia toma (25 y 95).
+5. **Segmentación con histéresis.** Dos umbrales (0,15 para despegar de la silla, 0,85 para estar de pie) evitan que el ruido genere repeticiones falsas. Cada repetición se divide en ascenso, permanencia de pie y descenso.
+6. **Reglas de calidad.** Si faltan repeticiones, hay huecos de seguimiento de más de 0,5 s o la persona sigue de pie más de 3 s tras la quinta repetición, el resultado lo advierte y marca la repetición como de baja confianza. El detector **prefiere avisar a inventar un número**.
 
 ## Uso
 
 ```bash
-python ftsst_detector.py captura.json
-python ftsst_detector.py captura.json --html reporte.html --out resultado.json
+python scripts/ftsst_detector.py captura.json
+python scripts/ftsst_detector.py captura.json --html reporte.html --out resultado.json
+
+# carpeta completa, con índice HTML
+python scripts/analizar_ftsst.py carpeta_de_capturas --todas
+
+# probar con la captura sintética
+python scripts/ftsst_detector.py examples/ejemplo_SINTETICO_captura.json --html reporte.html
 ```
 
-Para analizar una carpeta de capturas y abrir un índice en el navegador:
-
-```bash
-python analizar_ftsst.py carpeta_de_capturas --todas
-```
-
-Hay una captura **sintética** en `examples/` para probar sin datos reales:
-
-```bash
-python ftsst_detector.py examples/ejemplo_SINTETICO_captura.json --html reporte.html
-```
+Los umbrales están en `DetectorConfig` (`scripts/ftsst_detector.py`) con su justificación en comentarios.
 
 ## Pruebas
 
 ```bash
-python -m unittest test_ftsst_detector
+pip install pytest
+python -m pytest tests
 ```
 
-21 pruebas con capturas sintéticas de verdad conocida (una y cinco repeticiones, velocidades distintas, ruido, huecos de seguimiento y anonimización de la salida).
-
-## Datos
-
-Este repositorio **no incluye datos de participantes** (capturas, reportes, videos ni consentimientos). Las capturas reales se obtuvieron con consentimiento informado y se identifican por código; no se publican. El `.gitignore` bloquea los formatos de captura y de salida para evitar subirlos por error.
+31 pruebas: una y cinco repeticiones, velocidades distintas, ruido, huecos de seguimiento, pausa final de pie, capturas vacías o mal formadas, anonimización de la salida y el contrato del puente (códigos de salida 0 ok, 1 advertencia, 2 error).
 
 ## Integración con la aplicación
 
-La integración con Te-Motion Intel (basada en `mhealth-emotion-intel`, del laboratorio i2t) no está en este repositorio: pertenece al código de la aplicación del laboratorio.
+Con la opción "Five Times Sit to Stand" seleccionada, al guardar la captura la aplicación lanza `ftsst_run.py` con el Python empotrado; el script escribe `<captura>.ftsst.json` y `.ftsst.html` en una subcarpeta (`analisis_ftsst`) para que no se suban como si fueran capturas, e imprime una línea JSON `{status, message, result_path, report_path}` que la aplicación muestra al médico. Un fallo del análisis nunca impide guardar ni subir la captura original. El código C++ de esa integración vive en el repositorio del laboratorio.
+
+## Evaluación
+
+Evidencia inicial, no validación clínica (detalle en el documento del proyecto):
+
+- 19 tomas evaluadas (9 + 10), con cinco repeticiones detectadas en las 19.
+- Frente al video: diferencia media de −0,32 s (DE 0,21 s; límites de acuerdo −0,73 a +0,08 s); 8 de 10 tomas por debajo de 0,5 s. La incertidumbre del propio video es de ±0,2 s.
+- Frente a cronómetros: −0,75 s (DE 0,30 s). Entre dos cronómetros humanos la diferencia fue de 0,65 s en promedio, y de hasta 2,32 s.
+- El detector mide menos que el video y los cronómetros, siempre en el mismo sentido.
+- Calibración sobre 52 tomas (3 adultos jóvenes), 51 procesadas; 48 de 51 coinciden con un contador de picos. Cambiar el percentil inferior de 5 a 25 subió ese acuerdo de 39 a 48 de 51, sin conjunto de validación independiente.
+- Participantes: 13 personas de 30 a 78 años.
+
+## Datos
+
+El repositorio **no incluye datos de participantes** (capturas, reportes, videos ni consentimientos). Las capturas reales se obtuvieron con consentimiento informado y se identifican por código. El `.gitignore` bloquea los formatos de captura y de salida para evitar subirlos por error.
+
+## Cómo citar
+
+Guerrero Mosquera, J. F. (2026). *FTSST-Insight: medición automática del Five Times Sit to Stand con cámara de profundidad* [Software, v0.2.0-experimental]. Proyecto de Grado, Ingeniería Telemática, Universidad Icesi. https://github.com/joseGuerrero2003/FTSST-Insight
