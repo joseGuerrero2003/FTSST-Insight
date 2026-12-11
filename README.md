@@ -65,6 +65,17 @@ Con la opción "Five Times Sit to Stand" seleccionada, al guardar la captura la 
 
 **Cómo se compila la aplicación** (aplicación del laboratorio, no este repositorio): es un proyecto **C++ con Qt 6.8.7 y CMake**, compilado con el kit *Desktop Qt 6.8.7 MSVC2022 64-bit* en modo Release, en Windows. Se abre `mhealth-emotion-intel/CMakeLists.txt` en Qt Creator y se compila con Ctrl+B. CMake copia la carpeta `scripts/` junto al ejecutable, y el análisis corre con el Python 3.11 empotrado de la aplicación (`dependencies/python311`). Los cambios de la integración tocan `CaptureController`, `CameraMenu` y `ChooseTest` (más `ui/choosetest.ui`), y se agregaron `scripts/ftsst_detector.py`, `scripts/ftsst_run.py` y sus pruebas.
 
+## Estado de verificación
+
+| Qué | Estado |
+|---|---|
+| Detector y puente en Python (31 pruebas en este repositorio; 49 en la aplicación) | Verificado, con integración continua |
+| Compilación de la aplicación con la integración, clonada desde la rama `integracion-ftsst` | Verificado: Qt 6.8.3, MSVC2022, CMake 3.30.5, Release; la aplicación abre y llega a la detección de la cámara |
+| Toma real con la cámara y análisis FTSST en la interfaz | **Pendiente**: requiere la cámara del laboratorio |
+| Regresión de Timed Up and Go en la aplicación | **Pendiente**, misma razón |
+
+El análisis se probó con capturas reales exportadas por la aplicación (19 tomas de la evaluación). Lo que falta es la prueba de extremo a extremo con la cámara conectada.
+
 ## Evaluación
 
 Evidencia inicial, no validación clínica (detalle en el documento del proyecto). Las cifras se recalculan con `python scripts/resumen_evaluacion.py` a partir de [`docs/resultados_evaluacion.csv`](docs/resultados_evaluacion.csv):
