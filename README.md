@@ -16,8 +16,10 @@ scripts/
   ftsst_run.py        Puente con la aplicación: analiza una captura, escribe .ftsst.json/.html
                       e imprime una línea JSON con el resumen para el médico
   analizar_ftsst.py   Analiza una carpeta de capturas y genera un índice HTML
+  resumen_evaluacion.py  Recalcula las cifras de la evaluación desde docs/resultados_evaluacion.csv
 tests/                31 pruebas (detector y puente) con capturas sintéticas de verdad conocida
 examples/             Una captura sintética y su reporte, para probar sin datos reales
+docs/                 Tabla anónima de resultados de la evaluación (19 tomas)
 ```
 
 La integración en C++/Qt con la aplicación (`CaptureController`, `cameramenu`, `choosetest`) modifica código del laboratorio y no se publica aquí; ver *Integración con la aplicación*.
@@ -63,18 +65,20 @@ Con la opción "Five Times Sit to Stand" seleccionada, al guardar la captura la 
 
 ## Evaluación
 
-Evidencia inicial, no validación clínica (detalle en el documento del proyecto):
+Evidencia inicial, no validación clínica (detalle en el documento del proyecto). Las cifras se recalculan con `python scripts/resumen_evaluacion.py` a partir de [`docs/resultados_evaluacion.csv`](docs/resultados_evaluacion.csv):
 
 - 19 tomas evaluadas (9 + 10), con cinco repeticiones detectadas en las 19.
 - Frente al video: diferencia media de −0,32 s (DE 0,21 s; límites de acuerdo −0,73 a +0,08 s); 8 de 10 tomas por debajo de 0,5 s. La incertidumbre del propio video es de ±0,2 s.
-- Frente a cronómetros: −0,75 s (DE 0,30 s). Entre dos cronómetros humanos la diferencia fue de 0,65 s en promedio, y de hasta 2,32 s.
+- Frente al promedio de dos cronómetros: −0,75 s (DE 0,30 s). Entre dos cronómetros humanos la diferencia fue de 0,65 s en promedio, y de hasta 2,32 s.
 - El detector mide menos que el video y los cronómetros, siempre en el mismo sentido.
 - Calibración sobre 52 tomas (3 adultos jóvenes), 51 procesadas; 48 de 51 coinciden con un contador de picos. Cambiar el percentil inferior de 5 a 25 subió ese acuerdo de 39 a 48 de 51, sin conjunto de validación independiente.
 - Participantes: 13 personas de 30 a 78 años.
 
 ## Datos
 
-El repositorio **no incluye datos de participantes** (capturas, reportes, videos ni consentimientos). Las capturas reales se obtuvieron con consentimiento informado y se identifican por código. El `.gitignore` bloquea los formatos de captura y de salida para evitar subirlos por error.
+`docs/resultados_evaluacion.csv` es la única tabla de resultados publicada: una fila por toma con un identificador anónimo (`T01`–`T19`), la sesión (1 o 2), las repeticiones detectadas y los tiempos del detector, del video y de los cronómetros (los cronómetros solo existen en la sesión 2). No tiene nombres, códigos de participante, edades, sexos ni fechas, y no permite saber a quién corresponde cada fila. Los tiempos están en segundos, con punto decimal.
+
+Fuera de esa tabla, el repositorio **no incluye datos de participantes** (capturas, reportes, videos ni consentimientos). Las capturas reales se obtuvieron con consentimiento informado y se identifican por código. El `.gitignore` bloquea los formatos de captura y de salida para evitar subirlos por error.
 
 ## Cómo citar
 
