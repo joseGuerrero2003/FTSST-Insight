@@ -12,7 +12,7 @@ Proyecto de Grado 2, Ingeniería Telemática. Autor: José Fernando Guerrero Mos
 
 ```
 scripts/
-  ftsst_detector.py   Detector offline (solo biblioteca estándar, Python >= 3.9)
+  ftsst_detector.py   Detector offline (solo biblioteca estándar, Python 3, probado en 3.11 y 3.12)
   ftsst_run.py        Puente con la aplicación: analiza una captura, escribe .ftsst.json/.html
                       e imprime una línea JSON con el resumen para el médico
   analizar_ftsst.py   Analiza una carpeta de capturas y genera un índice HTML
