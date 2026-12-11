@@ -1,3 +1,7 @@
+import os as _os, sys as _sys
+SCRIPTS_DIR = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "scripts")
+if SCRIPTS_DIR not in _sys.path:
+    _sys.path.insert(0, SCRIPTS_DIR)
 # -*- coding: utf-8 -*-
 """Pruebas del puente Vimov -> detector FTSST (scripts/ftsst_run.py).
 Usan solo capturas SINTETICAS generadas por el helper del detector (sin datos personales)."""

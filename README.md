@@ -51,6 +51,8 @@ Los umbrales están en `DetectorConfig` (`scripts/ftsst_detector.py`) con su jus
 ```bash
 pip install pytest
 python -m pytest tests
+# o, sin instalar nada:
+python -m unittest discover -s tests
 ```
 
 31 pruebas: una y cinco repeticiones, velocidades distintas, ruido, huecos de seguimiento, pausa final de pie, capturas vacías o mal formadas, anonimización de la salida y el contrato del puente (códigos de salida 0 ok, 1 advertencia, 2 error).
