@@ -63,6 +63,8 @@ python -m unittest discover -s tests
 
 Con la opción "Five Times Sit to Stand" seleccionada, al guardar la captura la aplicación lanza `ftsst_run.py` con el Python empotrado; el script escribe `<captura>.ftsst.json` y `.ftsst.html` en una subcarpeta (`analisis_ftsst`) para que no se suban como si fueran capturas, e imprime una línea JSON `{status, message, result_path, report_path}` que la aplicación muestra al médico. Un fallo del análisis nunca impide guardar ni subir la captura original. El código C++ de esa integración vive en el repositorio del laboratorio.
 
+**Cómo se compila la aplicación** (aplicación del laboratorio, no este repositorio): es un proyecto **C++ con Qt 6.8.7 y CMake**, compilado con el kit *Desktop Qt 6.8.7 MSVC2022 64-bit* en modo Release, en Windows. Se abre `mhealth-emotion-intel/CMakeLists.txt` en Qt Creator y se compila con Ctrl+B. CMake copia la carpeta `scripts/` junto al ejecutable, y el análisis corre con el Python 3.11 empotrado de la aplicación (`dependencies/python311`). Los cambios de la integración tocan `CaptureController`, `CameraMenu` y `ChooseTest` (más `ui/choosetest.ui`), y se agregaron `scripts/ftsst_detector.py`, `scripts/ftsst_run.py` y sus pruebas.
+
 ## Evaluación
 
 Evidencia inicial, no validación clínica (detalle en el documento del proyecto). Las cifras se recalculan con `python scripts/resumen_evaluacion.py` a partir de [`docs/resultados_evaluacion.csv`](docs/resultados_evaluacion.csv):
