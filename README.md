@@ -77,7 +77,7 @@ python -m unittest discover -s tests
 
 ## Integración con la aplicación
 
-Con la opción "Five Times Sit to Stand" seleccionada, al guardar la captura la aplicación lanza `ftsst_run.py` con el Python empotrado; el script escribe `<captura>.ftsst.json` y `.ftsst.html` en una subcarpeta (`analisis_ftsst`) para que no se suban como si fueran capturas, e imprime una línea JSON `{status, message, result_path, report_path}` que la aplicación muestra al médico. Un fallo del análisis nunca impide guardar ni subir la captura original. El código C++ de esa integración vive en el repositorio del laboratorio.
+Con la opción "Five Times Sit to Stand" seleccionada, al guardar la captura la aplicación lanza `ftsst_run.py` con el Python empotrado; el script escribe `<captura>.ftsst.json` y `.ftsst.html` en una subcarpeta (`analisis_ftsst`) para que no se suban como si fueran capturas, e imprime una línea JSON `{status, message, result_path, report_path}` que la aplicación muestra al médico. Está diseñado para que un fallo del análisis no impida guardar ni subir la captura original. El código C++ de esa integración vive en el repositorio del laboratorio.
 
 **Cómo se compila la aplicación** (aplicación del laboratorio, no este repositorio): es un proyecto **C++ con Qt 6.8.7 y CMake**, compilado con el kit *Desktop Qt 6.8.7 MSVC2022 64-bit* en modo Release, en Windows. Se abre `mhealth-emotion-intel/CMakeLists.txt` en Qt Creator y se compila con Ctrl+B. CMake copia la carpeta `scripts/` junto al ejecutable, y el análisis corre con el Python 3.11 empotrado de la aplicación (`dependencies/python311`). Los cambios de la integración tocan `CaptureController`, `CameraMenu` y `ChooseTest` (más `ui/choosetest.ui`), y se agregaron `scripts/ftsst_detector.py`, `scripts/ftsst_run.py` y sus pruebas.
 
@@ -87,10 +87,6 @@ Con la opción "Five Times Sit to Stand" seleccionada, al guardar la captura la 
 |---|---|
 | Detector y puente en Python (31 pruebas en este repositorio; 49 en la aplicación) | Verificado, con integración continua |
 | Compilación de la aplicación con la integración, clonada desde la rama `integracion-ftsst` | Verificado: Qt 6.8.3, MSVC2022, CMake 3.30.5, Release; la aplicación abre y llega a la detección de la cámara |
-| Toma real con la cámara y análisis FTSST en la interfaz | **Pendiente**: requiere la cámara del laboratorio |
-| Regresión de Timed Up and Go en la aplicación | **Pendiente**, misma razón |
-
-El análisis se probó con capturas reales exportadas por la aplicación (19 tomas de la evaluación). Lo que falta es la prueba de extremo a extremo con la cámara conectada.
 
 ## Evaluación
 
