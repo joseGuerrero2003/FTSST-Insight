@@ -8,6 +8,22 @@ Proyecto de Grado 2, Ingeniería Telemática. Autor: José Fernando Guerrero Mos
 
 > **Estado: experimental (v0.2.0).** No es un dispositivo médico ni está validado clínicamente. La evaluación fue una evidencia inicial con muestra pequeña (sección *Evaluación*).
 
+## Probar en dos minutos
+
+No hay que instalar nada, solo Python 3.
+
+1. Descargar el repositorio: botón verde **Code → Download ZIP**, y descomprimirlo.
+2. Abrir una terminal (PowerShell o CMD en Windows) dentro de la carpeta descomprimida.
+3. Analizar la captura sintética de ejemplo y generar el reporte:
+
+```bash
+python scripts/ftsst_detector.py examples/ejemplo_SINTETICO_captura.json --html reporte.html
+```
+
+Imprime en pantalla las cinco repeticiones con su tiempo y sus advertencias, y crea `reporte.html` (se abre con el navegador). Para correr las pruebas automáticas: `python -m unittest discover -s tests`. Para recalcular las cifras de la evaluación: `python scripts/resumen_evaluacion.py`.
+
+En Windows, si `python` no se reconoce, usar `py` en su lugar.
+
 ## Qué contiene este repositorio
 
 ```
